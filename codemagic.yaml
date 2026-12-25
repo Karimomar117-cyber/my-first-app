@@ -1,0 +1,38 @@
+workflows:
+  myapp-unsigned-ipa:
+    name: MyApp unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      vars:
+        XCODE_PROJECT: MyApp.xcodeproj
+        XCODE_SCHEME: MyApp
+    scripts:
+      - name: Generate Xcode project with XcodeGen
+        script: |
+          set -e
+          brew install xcodegen
+          xcodegen generate
+      - name: Build unsigned app
+        script: |
+          set -e
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package IPA
+        script: |
+          set -e
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/MyApp.app Payload/
+          zip -qry MyApp.ipa Payload
+          ls -la MyApp.ipa
+    artifacts:
+      - MyApp.ipa
