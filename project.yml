@@ -22,3 +22,11 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: MyApp
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         TARGETED_DEVICE_FAMILY: "1"
+
+schemes:
+  MyApp:
+    build:
+      targets:
+        MyApp: all
+    run:
+      config: Release
