@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-13
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-13, macos-14, macos-15]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -41,12 +45,11 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MyApp-ipa
+          name: MyApp-ipa-${{ matrix.os }}
           path: MyApp.ipa
 
       - name: Publish IPA as a public release asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest MyApp.ipa --title "MyApp IPA" --notes "Unsigned build. Sign it with Sideloadly on Windows."
+          gh release create latest MyApp.ipa --title "MyApp IPA" --notes "Unsigned build. Sign it with Sideloadly on Windows." || echo "release already published by another runner"
