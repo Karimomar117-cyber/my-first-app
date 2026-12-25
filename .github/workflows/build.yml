@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -40,3 +43,10 @@ jobs:
         with:
           name: MyApp-ipa
           path: MyApp.ipa
+
+      - name: Publish IPA as a public release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest MyApp.ipa --title "MyApp IPA" --notes "Unsigned build. Sign it with Sideloadly on Windows."
